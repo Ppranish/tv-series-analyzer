@@ -181,3 +181,18 @@ def character_network(lines: list[str], window: int = 5) -> tuple[list[tuple[str
         return nodes, edges
     except Exception as exc:
         raise RuntimeError(f"Character network analysis failed: {exc}") from exc
+
+
+def character_network_episodes(episodes: list[list[str]], window: int = 5) -> tuple[list[tuple[str, int]], list[tuple[str, str, int]]]:
+    """Combine mention and edge counts without co-occurrences across episodes."""
+    nodes: Counter[str] = Counter()
+    edges: Counter[tuple[str, str]] = Counter()
+    for lines in episodes:
+        episode_nodes, episode_edges = character_network(lines, window)
+        nodes.update(dict(episode_nodes))
+        edges.update({(left, right): count for left, right, count in episode_edges})
+    return (
+        sorted(nodes.items(), key=lambda item: (-item[1], item[0])),
+        sorted(((left, right, count) for (left, right), count in edges.items()),
+               key=lambda item: (-item[2], item[0], item[1])),
+    )

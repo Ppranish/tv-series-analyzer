@@ -32,6 +32,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", required=True, help="CSV file with text and label headers")
     parser.add_argument("--output", required=True, help="Directory for the trained model")
+    parser.add_argument("--base-model", default="distilbert-base-uncased",
+                        help="Pretrained model name or local directory (default: distilbert-base-uncased)")
     parser.add_argument("--test-size", type=float, default=0.2, help="Evaluation fraction (default: 0.2)")
     parser.add_argument("--epochs", type=float, default=3, help="Training epochs (default: 3)")
     parser.add_argument("--batch-size", type=int, default=8, help="Per-device batch size (default: 8)")
@@ -79,10 +81,9 @@ def main():
         parser.error(f"Cannot create stratified split: {exc}. Provide enough examples per label and a suitable --test-size.")
 
     set_seed(args.seed)
-    base_model = "distilbert-base-uncased"
-    tokenizer = AutoTokenizer.from_pretrained(base_model)
+    tokenizer = AutoTokenizer.from_pretrained(args.base_model)
     model = AutoModelForSequenceClassification.from_pretrained(
-        base_model, num_labels=len(labels), label2id=label2id,
+        args.base_model, num_labels=len(labels), label2id=label2id,
         id2label={i: label for label, i in label2id.items()},
     )
 
